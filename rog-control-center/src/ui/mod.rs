@@ -237,6 +237,20 @@ pub fn setup_app_settings_page(
         }
     });
     let config_copy = config.clone();
+    global.on_set_enable_keyboard_backlight_osd(move |enable| {
+        if let Ok(mut lock) = config_copy.try_lock() {
+            lock.notifications.keyboard_backlight = enable;
+            lock.write();
+        }
+    });
+    let config_copy = config.clone();
+    global.on_set_enable_hardware_state_osd(move |enable| {
+        if let Ok(mut lock) = config_copy.try_lock() {
+            lock.notifications.hardware_state = enable;
+            lock.write();
+        }
+    });
+    let config_copy = config.clone();
     global.on_set_enable_autostart(move |enable| {
         if let Ok(mut lock) = config_copy.try_lock() {
             lock.enable_autostart = enable;
@@ -258,6 +272,8 @@ pub fn setup_app_settings_page(
         global.set_startup_in_background(lock.startup_in_background);
         global.set_enable_tray_icon(lock.enable_tray_icon);
         global.set_enable_dgpu_notifications(lock.notifications.enabled);
+        global.set_enable_keyboard_backlight_osd(lock.notifications.keyboard_backlight);
+        global.set_enable_hardware_state_osd(lock.notifications.hardware_state);
         global.set_enable_autostart(lock.enable_autostart);
         global.set_autostart_in_background(super::config::is_autostart_in_background());
     }

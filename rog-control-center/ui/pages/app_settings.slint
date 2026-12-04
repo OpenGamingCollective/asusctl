@@ -18,6 +18,10 @@ export global AppSettingsPageData {
     callback set_enable_tray_icon(bool);
     in-out property <bool> enable_dgpu_notifications;
     callback set_enable_dgpu_notifications(bool);
+    in-out property <bool> enable_keyboard_backlight_osd;
+    callback set_enable_keyboard_backlight_osd(bool);
+    in-out property <bool> enable_hardware_state_osd;
+    callback set_enable_hardware_state_osd(bool);
     in-out property <bool> enable_autostart;
     callback set_enable_autostart(bool);
     in-out property <bool> autostart_in_background;
@@ -70,6 +74,22 @@ export component PageAppSettings inherits VerticalLayout {
                 checked <=> AppSettingsPageData.enable_dgpu_notifications;
                 toggled => {
                     AppSettingsPageData.set_enable_dgpu_notifications(AppSettingsPageData.enable_dgpu_notifications)
+                }
+            }
+
+            SystemToggle {
+                text: @tr("Show keyboard backlight feedback");
+                checked <=> AppSettingsPageData.enable_keyboard_backlight_osd;
+                toggled => {
+                    AppSettingsPageData.set_enable_keyboard_backlight_osd(AppSettingsPageData.enable_keyboard_backlight_osd)
+                }
+            }
+
+            SystemToggle {
+                text: @tr("Show power profile and Aura feedback");
+                checked <=> AppSettingsPageData.enable_hardware_state_osd;
+                toggled => {
+                    AppSettingsPageData.set_enable_hardware_state_osd(AppSettingsPageData.enable_hardware_state_osd)
                 }
             }
 

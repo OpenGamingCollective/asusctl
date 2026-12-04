@@ -21,6 +21,10 @@ use tokio::task::JoinHandle;
 use crate::config::Config;
 use crate::error::Result;
 
+mod asusd;
+mod feedback;
+mod keyboard;
+
 const NOTIF_HEADER: &str = "ROG Control";
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -29,6 +33,8 @@ pub struct EnabledNotifications {
     pub enabled: bool,
     pub receive_notify_gfx: bool,
     pub receive_notify_gfx_status: bool,
+    pub keyboard_backlight: bool,
+    pub hardware_state: bool,
 }
 
 impl Default for EnabledNotifications {
@@ -37,6 +43,8 @@ impl Default for EnabledNotifications {
             enabled: true,
             receive_notify_gfx: true,
             receive_notify_gfx_status: true,
+            keyboard_backlight: true,
+            hardware_state: true,
         }
     }
 }
@@ -202,7 +210,11 @@ pub fn start_notifications(
     info!("Attempting to start plain dgpu status monitor");
     start_dgpu_status_mon(config.clone(), gpu_status_tx);
 
-    Ok(vec![blocking])
+    Ok(vec![
+        blocking,
+        rt.spawn(keyboard::run(config.clone())),
+        rt.spawn(asusd::run(config)),
+    ])
 }
 
 fn base_notification<T>(message: &str, data: &T) -> Notification
