@@ -1,5 +1,25 @@
 # ROGALOG
 
+## Keyboard backlight feedback
+
+ROG Control Center can display brightness changes reported by UPower when the
+firmware or driver handles keyboard backlight keys. Enable **Show keyboard
+backlight feedback** in App Settings and keep ROG Control Center running in
+the background for feedback with the window closed.
+
+The OSD uses the active Omarchy shell when available, and desktop notifications
+on other sessions. Active KDE PowerDevil and GNOME media key services provide
+their own feedback. Keyboard backlights that lack a UPower hardware-change signal
+continue to rely on desktop key bindings.
+
+## Power profile and Aura feedback
+
+The **Show power profile and Aura feedback** setting shows changes reported by
+`asusd`. It supports hardware keys that cycle the kernel power profile directly.
+When an Aura key emits an input event for the desktop to handle, bind that key to
+`asusctl aura effect --next-mode` to cycle supported effects. An Armoury key may
+also be bound to `rog-control-center` to open the existing control window.
+
 ## X11 support
 
 X11 is not supported at all, as in I will not help you with X11 issues if there are any due to limited time and it being unmaintained itself. You can however build `rog-control-center` with it enabled `cargo build --features x11`.

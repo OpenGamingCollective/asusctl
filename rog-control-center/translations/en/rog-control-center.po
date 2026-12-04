@@ -346,32 +346,42 @@ msgctxt "PageBattery"
 msgid "Time Remaining:"
 msgstr ""
 
-#: rog-control-center/ui/pages/app_settings.slint:27
+#: rog-control-center/ui/pages/app_settings.slint:49
 msgctxt "PageAppSettings"
 msgid "Run in background after closing"
 msgstr ""
 
-#: rog-control-center/ui/pages/app_settings.slint:35
+#: rog-control-center/ui/pages/app_settings.slint:57
 msgctxt "PageAppSettings"
 msgid "Start app in background (UI closed)"
 msgstr ""
 
-#: rog-control-center/ui/pages/app_settings.slint:43
+#: rog-control-center/ui/pages/app_settings.slint:65
 msgctxt "PageAppSettings"
 msgid "Enable system tray icon"
 msgstr ""
 
-#: rog-control-center/ui/pages/app_settings.slint:51
+#: rog-control-center/ui/pages/app_settings.slint:73
 msgctxt "PageAppSettings"
 msgid "Enable dGPU notifications"
 msgstr ""
 
-#: rog-control-center/ui/pages/app_settings.slint:59
+#: rog-control-center/ui/pages/app_settings.slint:81
+msgctxt "PageAppSettings"
+msgid "Show keyboard backlight feedback"
+msgstr ""
+
+#: rog-control-center/ui/pages/app_settings.slint:89
+msgctxt "PageAppSettings"
+msgid "Show power profile and Aura feedback"
+msgstr ""
+
+#: rog-control-center/ui/pages/app_settings.slint:97
 msgctxt "PageAppSettings"
 msgid "Start app on system startup"
 msgstr ""
 
-#: rog-control-center/ui/pages/app_settings.slint:69
+#: rog-control-center/ui/pages/app_settings.slint:107
 msgctxt "PageAppSettings"
 msgid "Start in background on startup"
 msgstr ""

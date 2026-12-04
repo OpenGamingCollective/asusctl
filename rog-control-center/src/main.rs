@@ -151,6 +151,8 @@ fn main() -> Result<()> {
     #[cfg(feature = "rog_ally")]
     if is_rog_ally {
         config.notifications.enabled = false;
+        config.notifications.keyboard_backlight = false;
+        config.notifications.hardware_state = false;
         config.enable_tray_icon = false;
         config.run_in_background = false;
         config.startup_in_background = false;
