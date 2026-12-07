@@ -109,7 +109,7 @@ async fn watch(connection: &Connection, feedback: &mpsc::Sender<u8>) -> zbus::Re
     )
     .await?;
 
-    let mut levels = backlights(connection, &bus).await.unwrap_or_default();
+    let mut levels = backlights(connection, &bus).await?;
     let mut sleeping = false;
     let mut last_reset = None;
     loop {
@@ -119,18 +119,18 @@ async fn watch(connection: &Connection, feedback: &mpsc::Sender<u8>) -> zbus::Re
                 let Some(message) = message else { return Ok(()) };
                 let message = message?;
                 sleeping = message.body().deserialize()?;
-                last_reset = Some(message.recv_position());
+                last_reset = last_reset.max(Some(message.recv_position()));
                 levels = if sleeping { HashMap::new() } else {
-                    backlights(connection, &bus).await.unwrap_or_default()
+                    backlights(connection, &bus).await?
                 };
             }
             owner = owners.next() => {
                 let Some(owner) = owner else { return Ok(()) };
-                last_reset = Some(owner.message().recv_position());
+                last_reset = last_reset.max(Some(owner.message().recv_position()));
                 if sleeping || owner.args()?.new_owner().as_ref().is_none() {
                     levels.clear();
                 } else {
-                    levels = backlights(connection, &bus).await.unwrap_or_default();
+                    levels = backlights(connection, &bus).await?;
                 }
             }
             message = changes.next() => {
@@ -205,7 +205,7 @@ mod tests {
 mod dbus_tests {
     use std::io::{BufRead, BufReader};
     use std::process::{Child, Command, Stdio};
-    use std::sync::atomic::{AtomicI32, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
     use tokio::sync::Notify;
     use tokio::time::timeout;
@@ -244,12 +244,15 @@ mod dbus_tests {
         }
     }
 
-    struct MockUPower;
+    struct MockUPower(AtomicBool);
 
     #[zbus::interface(name = "org.freedesktop.UPower")]
     impl MockUPower {
-        fn enumerate_kbd_backlights(&self) -> Vec<OwnedObjectPath> {
-            vec![DEVICE.try_into().unwrap()]
+        fn enumerate_kbd_backlights(&self) -> zbus::fdo::Result<Vec<OwnedObjectPath>> {
+            if self.0.swap(false, Ordering::Relaxed) {
+                return Err(zbus::fdo::Error::Failed("Backlights unavailable".into()));
+            }
+            Ok(vec![DEVICE.try_into().unwrap()])
         }
     }
 
@@ -337,7 +340,7 @@ mod dbus_tests {
             .unwrap()
             .name(LOGIND)
             .unwrap()
-            .serve_at(UPOWER_PATH, MockUPower)
+            .serve_at(UPOWER_PATH, MockUPower(AtomicBool::new(true)))
             .unwrap()
             .serve_at(DEVICE, backlight.clone())
             .unwrap()
@@ -345,6 +348,12 @@ mod dbus_tests {
             .await
             .unwrap();
         let (tx, mut rx) = mpsc::channel(8);
+        assert!(
+            timeout(TEST_TIMEOUT, watch(&client, &tx))
+                .await
+                .unwrap()
+                .is_err()
+        );
         let task = tokio::spawn(async move {
             watch(&client, &tx).await.unwrap();
         });

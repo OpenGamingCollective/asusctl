@@ -5,7 +5,7 @@ use notify_rust::Hint;
 use rog_aura::AuraModeNum;
 use rog_platform::platform::PlatformProfile;
 use zbus::Connection;
-use zbus::fdo::DBusProxy;
+use zbus::fdo::{self, DBusProxy};
 
 const NOTIFICATIONS: &str = "org.freedesktop.Notifications";
 pub(super) const DESKTOP_BRIGHTNESS_SERVICES: [&str; 2] = [
@@ -97,10 +97,15 @@ impl Feedback {
             return;
         }
         // A replacement ID belongs to the notification server that issued it.
-        let Ok(owner) = bus
-            .get_name_owner(NOTIFICATIONS.try_into().expect("valid service name"))
-            .await
-        else {
+        let service: zbus::names::WellKnownName<'_> =
+            NOTIFICATIONS.try_into().expect("valid service name");
+        let mut owner = bus.get_name_owner(service.clone().into()).await;
+        if matches!(owner, Err(fdo::Error::NameHasNoOwner(_)))
+            && bus.start_service_by_name(service.clone(), 0).await.is_ok()
+        {
+            owner = bus.get_name_owner(service.into()).await;
+        }
+        let Ok(owner) = owner else {
             self.last_notification = None;
             return;
         };
