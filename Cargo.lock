@@ -257,16 +257,16 @@ dependencies = [
 
 [[package]]
 name = "ashpd"
-version = "0.13.13"
+version = "0.14.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb8421aaa9644a5faf26735f258b669b15f063313ef8f8e2bdb28912a1a6f111"
+checksum = "b60a01f4fbcba6a522ec4d285893bd0ce36f5987a8b3bf636e6aeb2d2acdf8ac"
 dependencies = [
- "enumflags2",
+ "bitflags 2.13.2",
  "futures-util",
  "getrandom 0.4.3",
  "serde",
  "tokio",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -279,7 +279,7 @@ dependencies = [
  "logind-zbus",
  "rog_dbus",
  "tokio",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -299,7 +299,7 @@ dependencies = [
  "rog_scsi",
  "rog_slash",
  "ron",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -327,7 +327,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "udev",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -346,7 +346,7 @@ dependencies = [
  "serde",
  "thiserror 2.0.21",
  "tokio",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4736,7 +4736,7 @@ dependencies = [
  "slint-build",
  "thiserror 2.0.21",
  "tokio",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4751,7 +4751,7 @@ dependencies = [
  "png_pong",
  "serde",
  "thiserror 2.0.21",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4763,7 +4763,7 @@ dependencies = [
  "ron",
  "serde",
  "thiserror 2.0.21",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4777,7 +4777,7 @@ dependencies = [
  "rog_platform",
  "rog_profiles",
  "rog_scsi",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4793,7 +4793,7 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "udev",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4805,7 +4805,7 @@ dependencies = [
  "serde",
  "thiserror 2.0.21",
  "udev",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4816,7 +4816,7 @@ dependencies = [
  "ron",
  "serde",
  "thiserror 2.0.21",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -4835,7 +4835,7 @@ dependencies = [
  "dmi_id",
  "serde",
  "thiserror 2.0.21",
- "zbus 5.19.0",
+ "zbus 6.3.0",
 ]
 
 [[package]]
@@ -5620,7 +5620,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.52.0",
@@ -7147,7 +7147,6 @@ dependencies = [
  "rustix 1.1.6",
  "serde",
  "serde_repr",
- "tokio",
  "tracing",
  "uds_windows",
  "uuid",
@@ -7175,6 +7174,8 @@ dependencies = [
  "serde",
  "serde_repr",
  "socket2",
+ "tokio",
+ "tracing",
  "uds_windows",
  "uuid",
  "windows-sys 0.61.2",
@@ -7343,6 +7344,7 @@ dependencies = [
  "futures-io",
  "rustix 1.1.6",
  "socket2",
+ "tracing",
  "windows-sys 0.61.2",
 ]
 
