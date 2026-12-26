@@ -15,6 +15,7 @@ use ashpd::AppID;
 use ashpd::desktop::global_shortcuts::{GlobalShortcuts, NewShortcut, Shortcut};
 use futures_util::StreamExt;
 use log::{debug, error, info, warn};
+use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::{mpsc, oneshot, watch};
@@ -25,8 +26,29 @@ use crate::window::{WeakWindowController, WindowCommand, WindowController};
 
 const SHORTCUT_ID: &str = "toggle_rog";
 const SHORTCUT_DESCRIPTION: &str = "Open/Close ROG Control Center";
-// KEY_PROG3 (Armoury Crate) maps to XF86Launch3.
-const PREFERRED_TRIGGER: &str = "XF86Launch3";
+// The kernel maps the ROG key (ASUS usage 0x38) differently per path:
+// hid-asus (USB N-KEY keyboards) emits KEY_PROG1 (XF86Launch1), while
+// asus-nb-wmi (WMI-only laptops) emits KEY_PROG3 (XF86Launch3).
+const HID_ASUS_DRIVER_DIR: &str = "/sys/bus/hid/drivers/asus";
+
+fn preferred_trigger() -> &'static str {
+    preferred_trigger_in(Path::new(HID_ASUS_DRIVER_DIR))
+}
+
+fn preferred_trigger_in(driver_dir: &Path) -> &'static str {
+    // shortcut: an external ASUS USB keyboard bound to hid-asus also selects
+    // XF86Launch1; the portal accepts a single preferred trigger anyway.
+    let has_usb_asus_kbd = std::fs::read_dir(driver_dir).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|e| e.file_name().to_string_lossy().starts_with("0003:0B05:"))
+    });
+    if has_usb_asus_kbd {
+        "XF86Launch1"
+    } else {
+        "XF86Launch3"
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShortcutStatus {
@@ -172,7 +194,7 @@ impl Portal {
     // A session permits one bind attempt; cancellation may persist an empty trigger.
     async fn bind_shortcut(&self, session: &PortalSession) -> ashpd::Result<Assignment> {
         let shortcut = NewShortcut::new(SHORTCUT_ID, SHORTCUT_DESCRIPTION)
-            .preferred_trigger(PREFERRED_TRIGGER);
+            .preferred_trigger(preferred_trigger());
         info!("Requesting shortcut bind via portal");
         let request = self
             .gs
@@ -629,6 +651,21 @@ impl SessionLoop<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preferred_trigger_follows_hid_asus_binding() {
+        let dir = std::env::temp_dir().join(format!("rcc-hid-asus-{}", std::process::id()));
+        // driver not loaded
+        assert_eq!(preferred_trigger_in(&dir), "XF86Launch3");
+        // driver loaded, only a non-ASUS or I2C device bound
+        std::fs::create_dir_all(dir.join("0018:0B05:0220.0001")).unwrap();
+        std::fs::create_dir_all(dir.join("0003:1532:0084.0003")).unwrap();
+        assert_eq!(preferred_trigger_in(&dir), "XF86Launch3");
+        // USB N-KEY keyboard (e.g. GU605MV 0b05:19b6)
+        std::fs::create_dir_all(dir.join("0003:0B05:19B6.0002")).unwrap();
+        assert_eq!(preferred_trigger_in(&dir), "XF86Launch1");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn classify_missing_when_absent() {
